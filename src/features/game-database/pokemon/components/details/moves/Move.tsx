@@ -37,7 +37,7 @@ export const Move: React.FC<MoveProps> = ({ id, level, version }) => {
             className=" w-full grid max-sm:grid-rows-2 sm:grid-cols-[1.25fr_1.125fr_1fr] grid-flow-col z-1 py-1 px-2 sm:px-3 whitespace-nowrap"
         >
             {move?.data === undefined ? (
-                <div className="max-sm:row-span-2 sm:col-span-3 max-sm:min-h-12 sm:min-h-8">
+                <div className="max-sm:row-span-2 sm:col-span-3 max-sm:h-8 sm:h-6 flex items-center justify-center">
                     <Spinner size={12} />
                 </div>
             ) : move?.data === null ? (

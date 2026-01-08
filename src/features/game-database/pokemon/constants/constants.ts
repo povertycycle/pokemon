@@ -31,6 +31,7 @@ export const GAMES: Record<string, string[] | undefined> = {
         "brilliant-diamond",
         "shining-pearl",
     ],
+    "brilliant-diamond-shining-pearl": ["brilliant-diamond", "shining-pearl"],
     "legends-arceus": ["legends-arceus"],
     "scarlet-violet": ["scarlet", "violet"],
     "the-teal-mask": ["the-teal-mask"],

@@ -41,12 +41,15 @@ export function getVersionData(
  * Helper function to get version color
  */
 function getVersionColors(version: string): string[] {
-    return (GAMES[version] ?? VERSION_GROUP_GAMES[version] ?? [version]).reduce(
-        (acc, g) => {
-            return [...acc, ...VERSION_DATA[g]?.colors];
-        },
-        [] as string[]
-    );
+    let list = [version];
+    if (GAMES[version]) {
+        list = GAMES[version];
+    } else if (VERSION_GROUP_GAMES[version]) {
+        list = VERSION_GROUP_GAMES[version];
+    }
+    return list.reduce((acc, g) => {
+        return acc.concat(VERSION_DATA[g]?.colors ?? []);
+    }, [] as string[]);
 }
 
 /**

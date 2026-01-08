@@ -242,8 +242,8 @@ const Card: React.FC<{
                                 </div>
                                 <div className="flex flex-col items-center">
                                     <span>Firmness</span>
-                                    <span className="font-bold text-[1.1em]">
-                                        {berry.firmness}
+                                    <span className="font-bold text-[1.1em] capitalize">
+                                        {berry.firmness.replaceAll("-", " ")}
                                     </span>
                                 </div>
                                 <div className="flex flex-col items-center">
