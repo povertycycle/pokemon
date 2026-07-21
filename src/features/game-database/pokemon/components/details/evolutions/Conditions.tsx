@@ -35,15 +35,23 @@ export const Conditions: React.FC<
                         <li key={i}>
                             <span className="brightness-110">
                                 {Object.entries(conditions)
-                                    .sort(
-                                        ([keyA], [keyB]) =>
-                                            ORDERS.indexOf(keyA) -
-                                            ORDERS.indexOf(keyB)
+                                    .sort(([keyA], [keyB]) =>
+                                        keyB === "is_default" ||
+                                        keyA === "is_default"
+                                            ? -1
+                                            : ORDERS.indexOf(keyA) -
+                                              ORDERS.indexOf(keyB)
                                     )
                                     .map(([method, value], j, arr) => (
                                         <Fragment key={j}>
+                                            {method === "is_default" &&
+                                                value && (
+                                                    <span className="ml-2 rounded-full bg-black/50 px-2 text-white/75 text-[0.8em] my-auto">
+                                                        Default
+                                                    </span>
+                                                )}
                                             {j > 0 && " "}
-                                            {METHODS[method]({
+                                            {METHODS[method]?.({
                                                 value,
                                                 stage: props.stage,
                                                 end: j === arr.length - 1,
