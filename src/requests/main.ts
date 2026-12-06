@@ -1,10 +1,10 @@
 import { STORE_KEYS, Stores } from "@/constants/game/enums";
 import { POKEMON_DB } from "@/constants/game/main";
 import {
-    BASE_API_URL_BERRIES,
-    BASE_API_URL_ITEM,
-    BASE_API_URL_MOVES,
-    BASE_API_URL_POKEMON,
+  BASE_API_URL_BERRIES,
+  BASE_API_URL_ITEM,
+  BASE_API_URL_MOVES,
+  BASE_API_URL_POKEMON,
 } from "@/constants/game/urls";
 import { ErrorString } from "@/interfaces/generic";
 import { PokeAPIResponse } from "@/interfaces/poke-api";
@@ -18,33 +18,33 @@ import { getService } from "./fetch";
  * @returns Success status boolean
  */
 export const initCacheRegistry = (): Promise<boolean> => {
-    const version = 11;
+  const version = 12;
 
-    return new Promise((resolve, reject) => {
-        const request = indexedDB.open(POKEMON_DB, version);
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(POKEMON_DB, version);
 
-        request.onupgradeneeded = () => {
-            const db = request.result;
+    request.onupgradeneeded = () => {
+      const db = request.result;
 
-            Object.values(Stores).forEach((key) => {
-                if (db.objectStoreNames.contains(key)) {
-                    db.deleteObjectStore(key);
-                }
-            });
+      Object.values(Stores).forEach((key) => {
+        if (db.objectStoreNames.contains(key)) {
+          db.deleteObjectStore(key);
+        }
+      });
 
-            Object.values(Stores).forEach((key) => {
-                db.createObjectStore(key);
-            });
-        };
+      Object.values(Stores).forEach((key) => {
+        db.createObjectStore(key);
+      });
+    };
 
-        request.onsuccess = () => {
-            resolve(true);
-        };
+    request.onsuccess = () => {
+      resolve(true);
+    };
 
-        request.onerror = () => {
-            reject("Error setting up IndexedDB. Please contact developer");
-        };
-    });
+    request.onerror = () => {
+      reject("Error setting up IndexedDB. Please contact developer");
+    };
+  });
 };
 
 /**
@@ -53,16 +53,16 @@ export const initCacheRegistry = (): Promise<boolean> => {
  * @returns Error string on failure
  */
 export async function validateGameDatabase(): Promise<ErrorString> {
-    return Promise.all(
-        [
-            { store: Stores.Pokemon, url: BASE_API_URL_POKEMON },
-            { store: Stores.Items, url: BASE_API_URL_ITEM },
-            { store: Stores.Moves, url: BASE_API_URL_MOVES },
-            { store: Stores.Berries, url: BASE_API_URL_BERRIES },
-        ].map((data) => validateStore(data.store, data.url))
-    ).then((res) => {
-        return res.find((r) => !!r) ?? null;
-    });
+  return Promise.all(
+    [
+      { store: Stores.Pokemon, url: BASE_API_URL_POKEMON },
+      { store: Stores.Items, url: BASE_API_URL_ITEM },
+      { store: Stores.Moves, url: BASE_API_URL_MOVES },
+      { store: Stores.Berries, url: BASE_API_URL_BERRIES },
+    ].map((data) => validateStore(data.store, data.url)),
+  ).then((res) => {
+    return res.find((r) => !!r) ?? null;
+  });
 }
 
 /**
@@ -78,40 +78,40 @@ export async function validateGameDatabase(): Promise<ErrorString> {
  * @returns Error string on failure
  */
 function validateStore(store: Stores, url: string): Promise<ErrorString> {
-    return new Promise((res, rej) => {
-        const request = indexedDB.open(POKEMON_DB);
+  return new Promise((res, rej) => {
+    const request = indexedDB.open(POKEMON_DB);
 
-        request.onsuccess = () => {
-            const db: IDBDatabase = request.result;
-            const validation = db
-                .transaction(Stores.Validator, "readonly")
-                .objectStore(Stores.Validator)
-                .get(STORE_KEYS[store]);
+    request.onsuccess = () => {
+      const db: IDBDatabase = request.result;
+      const validation = db
+        .transaction(Stores.Validator, "readonly")
+        .objectStore(Stores.Validator)
+        .get(STORE_KEYS[store]);
 
-            validation.onsuccess = () => {
-                const data = db
-                    .transaction(store, "readonly")
-                    .objectStore(store)
-                    .getAllKeys();
-                data.onsuccess = () => {
-                    if (data.result.length !== validation.result?.count) {
-                        res(validateDatabase(url, store));
-                    } else {
-                        res(null);
-                    }
-                };
-                data.onerror = () => {
-                    rej(data.error?.message);
-                };
-            };
-            validation.onerror = () => {
-                rej(validation.error?.message);
-            };
+      validation.onsuccess = () => {
+        const data = db
+          .transaction(store, "readonly")
+          .objectStore(store)
+          .getAllKeys();
+        data.onsuccess = () => {
+          if (data.result.length !== validation.result?.count) {
+            res(validateDatabase(url, store));
+          } else {
+            res(null);
+          }
         };
-        request.onerror = () => {
-            rej(request.error?.message);
+        data.onerror = () => {
+          rej(data.error?.message);
         };
-    });
+      };
+      validation.onerror = () => {
+        rej(validation.error?.message);
+      };
+    };
+    request.onerror = () => {
+      rej(request.error?.message);
+    };
+  });
 }
 
 /**
@@ -123,27 +123,27 @@ function validateStore(store: Stores, url: string): Promise<ErrorString> {
  * @returns Error string on failure
  */
 async function validateDatabase(
-    url: string,
-    store: Stores
+  url: string,
+  store: Stores,
 ): Promise<ErrorString> {
-    const LIMIT = 9999;
-    const validationError = new Error("Error fetching data from API");
+  const LIMIT = 9999;
+  const validationError = new Error("Error fetching data from API");
 
-    return getService(`${url}?offset=0&limit=${LIMIT}`)
-        .then((res: PokeAPIResponse) => {
-            if (res.count > LIMIT) {
-                return getService(`${url}?offset=0&limit=${res.count}`);
-            } else {
-                return res;
-            }
-        })
-        .then((finalRes: PokeAPIResponse) => {
-            return updateStoreDatabase(store, finalRes);
-        })
-        .then((countRes: number) => {
-            if (countRes <= 0) throw validationError;
-            return updateValidator(countRes, store);
-        });
+  return getService(`${url}?offset=0&limit=${LIMIT}`)
+    .then((res: PokeAPIResponse) => {
+      if (res.count > LIMIT) {
+        return getService(`${url}?offset=0&limit=${res.count}`);
+      } else {
+        return res;
+      }
+    })
+    .then((finalRes: PokeAPIResponse) => {
+      return updateStoreDatabase(store, finalRes);
+    })
+    .then((countRes: number) => {
+      if (countRes <= 0) throw validationError;
+      return updateValidator(countRes, store);
+    });
 }
 
 /**
@@ -155,31 +155,31 @@ async function validateDatabase(
  * @returns Error string on failure
  */
 async function updateValidator(
-    newCount: number,
-    target: Stores
+  newCount: number,
+  target: Stores,
 ): Promise<ErrorString> {
-    return new Promise((res, rej) => {
-        const request = indexedDB.open(POKEMON_DB);
+  return new Promise((res, rej) => {
+    const request = indexedDB.open(POKEMON_DB);
 
-        request.onsuccess = () => {
-            let db: IDBDatabase = request.result;
-            let validated = { count: newCount, lastFetched: new Date() };
-            const validatorTx = db
-                .transaction(Stores.Validator, "readwrite")
-                .objectStore(Stores.Validator)
-                .put(validated, STORE_KEYS[target]);
+    request.onsuccess = () => {
+      let db: IDBDatabase = request.result;
+      let validated = { count: newCount, lastFetched: new Date() };
+      const validatorTx = db
+        .transaction(Stores.Validator, "readwrite")
+        .objectStore(Stores.Validator)
+        .put(validated, STORE_KEYS[target]);
 
-            validatorTx.onsuccess = () => {
-                res(null);
-            };
+      validatorTx.onsuccess = () => {
+        res(null);
+      };
 
-            validatorTx.onerror = () => {
-                db.transaction(target, "readwrite").objectStore(target).clear();
+      validatorTx.onerror = () => {
+        db.transaction(target, "readwrite").objectStore(target).clear();
 
-                rej(validatorTx.error?.message);
-            };
-        };
-    });
+        rej(validatorTx.error?.message);
+      };
+    };
+  });
 }
 
 /**
@@ -190,35 +190,35 @@ async function updateValidator(
  * @returns Promise of total data count
  */
 async function updateStoreDatabase(
-    store: Stores,
-    response: PokeAPIResponse
+  store: Stores,
+  response: PokeAPIResponse,
 ): Promise<number> {
-    return new Promise((result) => {
-        const request = indexedDB.open(POKEMON_DB);
+  return new Promise((result) => {
+    const request = indexedDB.open(POKEMON_DB);
 
-        request.onsuccess = () => {
-            let db: IDBDatabase = request.result;
-            const insertTx = db.transaction(store, "readwrite");
-            const insert = insertTx.objectStore(store);
+    request.onsuccess = () => {
+      let db: IDBDatabase = request.result;
+      const insertTx = db.transaction(store, "readwrite");
+      const insert = insertTx.objectStore(store);
 
-            let unparsed = -1;
-            response.results.forEach((item) => {
-                const id: number = parseUrlAsId(item.url);
-                let parsedId: number;
-                if (!Number.isNaN(id)) {
-                    parsedId = id;
-                } else {
-                    parsedId = unparsed;
-                    unparsed -= 1;
-                }
-                const data = { id: parsedId, name: item.name };
+      let unparsed = -1;
+      response.results.forEach((item) => {
+        const id: number = parseUrlAsId(item.url);
+        let parsedId: number;
+        if (!Number.isNaN(id)) {
+          parsedId = id;
+        } else {
+          parsedId = unparsed;
+          unparsed -= 1;
+        }
+        const data = { id: parsedId, name: item.name };
 
-                insert.put(data, id);
-            });
+        insert.put(data, id);
+      });
 
-            insertTx.oncomplete = () => {
-                result(response.count);
-            };
-        };
-    });
+      insertTx.oncomplete = () => {
+        result(response.count);
+      };
+    };
+  });
 }
